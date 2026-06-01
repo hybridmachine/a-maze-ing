@@ -31,3 +31,4 @@ third_party/sqlite/.main.mk.checks
 # macOS bundle output
 *.app/Contents/_CodeSignature/
 .worktrees
+cscope.out
