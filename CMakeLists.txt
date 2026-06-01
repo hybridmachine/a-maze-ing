@@ -1,5 +1,11 @@
-cmake_minimum_required(VERSION 3.20)
+cmake_minimum_required(VERSION 3.50)
 project(amazeing C)
+
+# Allow FetchContent dependencies (raylib) that declare an older cmake_minimum_required
+# to configure with CMake >= 4.0 which dropped compatibility with < 3.5.
+if(CMAKE_VERSION VERSION_GREATER_EQUAL "3.27")
+    set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
+endif()
 
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)

@@ -148,10 +148,11 @@ void render_world(Game *g, float alpha) {
             continue;
         }
         items[item_count++] =
-            (WorldDrawItem){.entity = e, .is_player = false, .sort_key = e->pos.x + e->pos.y};
+            (WorldDrawItem){.entity = e, .is_player = false,
+                            .sort_key = e->pos.y + e->pos.x * 0.001f};
     }
     items[item_count++] =
-        (WorldDrawItem){.is_player = true, .sort_key = g->player.pos.x + g->player.pos.y};
+        (WorldDrawItem){.is_player = true, .sort_key = g->player.pos.y + g->player.pos.x * 0.001f};
     qsort(items, (size_t)item_count, sizeof items[0], compare_draw_item);
 
     for (int i = 0; i < item_count; i++) {
