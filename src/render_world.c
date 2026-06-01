@@ -99,6 +99,21 @@ static void draw_theme_sprite(Game *g, const SpriteDef *sd, Vec2 pos) {
     DrawCircle((int)sx, (int)sy, 6, SKYBLUE);
 }
 
+static const char *facing_to_suffix(int facing) {
+    switch (facing) {
+    case 0:
+        return "up";
+    case 2:
+        return "right";
+    case 4:
+        return "down";
+    case 6:
+        return "left";
+    default:
+        return "down";
+    }
+}
+
 static void draw_player_sprite(Game *g) {
     float sx, sy;
     iso_world_to_screen(g->player.pos.x - g->camera.pos.x, g->player.pos.y - g->camera.pos.y,
@@ -107,23 +122,45 @@ static void draw_player_sprite(Game *g) {
     sy += WORLD_RT_H * 0.5f;
 
     char outfit_key[160];
-    snprintf(outfit_key, sizeof outfit_key, "character/outfits/%s.png", g->player.outfit);
-    Texture2D *outfit = asset_acquire_texture(outfit_key);
-    if (outfit && outfit->id) {
-        DrawTexture(*outfit, (int)(sx - 16), (int)(sy - 16), WHITE);
+
+    /* Try the direction-specific sprite sheet first. */
+    snprintf(outfit_key, sizeof outfit_key, "character/outfits/%s_%s.png",
+             g->player.outfit, facing_to_suffix(g->player.facing));
+    Texture2D *sheet = asset_acquire_texture(outfit_key);
+    if (sheet && sheet->id) {
+        Rectangle src = {
+            g->player.anim_frame * (float)TILE_W,
+            0.0f,
+            (float)TILE_W,
+            (float)TILE_H,
+        };
+        DrawTextureRec(*sheet, src,
+                       (Vector2){sx - TILE_W * 0.5f, sy - TILE_H * 0.5f}, WHITE);
+        asset_release(outfit_key);
+    } else {
         asset_release(outfit_key);
 
-        char face_key[160];
-        snprintf(face_key, sizeof face_key, "character/faces/%s.png", g->player.face);
-        Texture2D *face = asset_acquire_texture(face_key);
-        if (face && face->id) {
-            DrawTexture(*face, (int)(sx - 16), (int)(sy - 16), WHITE);
+        /* Fall back to the original single-frame outfit texture. */
+        snprintf(outfit_key, sizeof outfit_key, "character/outfits/%s.png", g->player.outfit);
+        Texture2D *outfit = asset_acquire_texture(outfit_key);
+        if (outfit && outfit->id) {
+            DrawTexture(*outfit, (int)(sx - TILE_W * 0.5f), (int)(sy - TILE_H * 0.5f), WHITE);
+            asset_release(outfit_key);
+        } else {
+            asset_release(outfit_key);
+            DrawCircle((int)sx, (int)sy, 7, RAYWHITE);
+            return;
         }
-        asset_release(face_key);
-        return;
     }
-    asset_release(outfit_key);
-    DrawCircle((int)sx, (int)sy, 7, RAYWHITE);
+
+    /* Face overlay on top (same as before). */
+    char face_key[160];
+    snprintf(face_key, sizeof face_key, "character/faces/%s.png", g->player.face);
+    Texture2D *face = asset_acquire_texture(face_key);
+    if (face && face->id) {
+        DrawTexture(*face, (int)(sx - TILE_W * 0.5f), (int)(sy - TILE_H * 0.5f), WHITE);
+    }
+    asset_release(face_key);
 }
 
 void render_world(Game *g, float alpha) {

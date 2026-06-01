@@ -3,6 +3,9 @@
 #include "input.h"
 #include "util_math.h"
 
+#define PLAYER_ANIM_FRAMES 4
+#define PLAYER_ANIM_FRAME_DT 0.15f
+
 typedef struct Player {
     Vec2 pos, prev_pos;
     Vec2 velocity;
