@@ -55,15 +55,17 @@ void player_tick(struct Game *g, Player *p, const InputFrame *in, float dt) {
         p->velocity = d;
     } else if (!p->sliding) {
         p->velocity = (Vec2){0, 0};
+        p->anim_frame = 0;
+        p->anim_time = 0.0f;
     }
     Vec2 desired = v2_add(p->pos, v2_scale(p->velocity, p->speed * p->speed_mul * dt));
     p->pos = collision_slide_player(&g->world, player_foot_shape(), p->pos, desired);
     hazard_apply_post_move(g);
     if (d.x != 0.0f || d.y != 0.0f) {
         p->anim_time += dt;
-        if (p->anim_time >= 0.15f) {
+        if (p->anim_time >= PLAYER_ANIM_FRAME_DT) {
             p->anim_time = 0.0f;
-            p->anim_frame = (p->anim_frame + 1) % 4;
+            p->anim_frame = (p->anim_frame + 1) % PLAYER_ANIM_FRAMES;
         }
     }
 }
