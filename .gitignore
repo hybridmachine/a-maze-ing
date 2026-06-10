@@ -32,3 +32,4 @@ third_party/sqlite/.main.mk.checks
 *.app/Contents/_CodeSignature/
 .worktrees
 cscope.out
+__pycache__/
