@@ -69,6 +69,20 @@ class Img:
                 out.px[y][self.w - 1 - x] = self.px[y][x]
         return out
 
+    def anchor_bottom(self):
+        """Shift content down so the lowest opaque pixel sits on the bottom
+        row. Bottom-anchored sprites (manifest origin 16,32) draw entirely
+        above their y-sort foot line, so raised walls never clip them."""
+        lowest = -1
+        for y in range(self.h):
+            if any(c[3] > 0 for c in self.px[y]):
+                lowest = y
+        if lowest < 0 or lowest == self.h - 1:
+            return self
+        out = Img(self.w, self.h)
+        out.blit(self, 0, self.h - 1 - lowest)
+        return out
+
     def outline(self, color):
         """1px outline around every opaque region (drawn into transparent px)."""
         edges = []

@@ -157,7 +157,7 @@ def sign():
             img.hline(x, min(23, x + dash - 1), row, WOOD_DARK)
             x += dash + 2
     img.outline(OUTLINE)
-    return img
+    return img.anchor_bottom()
 
 
 def sundial():
@@ -179,7 +179,7 @@ def sundial():
     img.vline(17, 10, 14, GOLD_BASE)
     img.put(17, 9, GOLD_LIGHT)
     img.outline(OUTLINE)
-    return img
+    return img.anchor_bottom()
 
 
 def flower():
@@ -203,7 +203,7 @@ def flower():
     for dx, dy in ((-2, 0), (2, 0), (0, -2), (0, 2)):
         img.rect(16 + dx, 18 + dy, 2, 2, PETAL_VIOLET)
     img.put(16, 18, FLOWER_CORE)
-    return img
+    return img.anchor_bottom()
 
 
 def withered_plant():
@@ -226,7 +226,7 @@ def withered_plant():
     img.put(11, 16, WITHER_LEAF)
     img.put(21, 17, WITHER_LEAF)
     img.outline(OUTLINE)
-    return img
+    return img.anchor_bottom()
 
 
 def seed_pickup():
@@ -257,7 +257,7 @@ def seed_pickup():
         img.put(sx + 1, sy, SPARKLE)
         img.put(sx, sy - 1, SPARKLE)
         img.put(sx, sy + 1, SPARKLE)
-    return img
+    return img.anchor_bottom()
 
 
 def rain_boots_pickup():
@@ -281,4 +281,4 @@ def rain_boots_pickup():
         img.put(sx + 1, sy, SPARKLE)
         img.put(sx, sy - 1, SPARKLE)
         img.put(sx, sy + 1, SPARKLE)
-    return img
+    return img.anchor_bottom()

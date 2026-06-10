@@ -19,7 +19,7 @@ shadow_h:      1.4
 layer:         object
 
 sprite:        seed_pickup.png
-origin:        16, 16
+origin:        16, 32
 foot:          0, 0
 proximity:     rect -4 -8 8 16
 shadow_h:      0.4
@@ -27,7 +27,7 @@ layer:         object
 interact:      0, -16
 
 sprite:        withered_plant.png
-origin:        16, 16
+origin:        16, 32
 foot:          0, 0
 collide:       rect -2 -2 4 4
 proximity:     rect -5 -10 10 16
@@ -36,7 +36,7 @@ layer:         object
 interact:      0, -16
 
 sprite:        flower.png
-origin:        16, 16
+origin:        16, 32
 foot:          0, 0
 proximity:     rect -5 -10 10 16
 shadow_h:      0.6
@@ -44,7 +44,7 @@ layer:         object
 interact:      0, -16
 
 sprite:        rain_boots_pickup.png
-origin:        16, 16
+origin:        16, 32
 foot:          0, 0
 proximity:     rect -5 -10 10 16
 shadow_h:      0.3
@@ -59,7 +59,7 @@ shadow_h:      1.0
 layer:         object
 
 sprite:        sign.png
-origin:        16, 16
+origin:        16, 32
 foot:          0, 0
 collide:       rect -2 -2 4 4
 proximity:     rect -5 -10 10 20
@@ -68,7 +68,7 @@ layer:         object
 interact:      0, -16
 
 sprite:        sundial.png
-origin:        16, 16
+origin:        16, 32
 foot:          0, 0
 collide:       rect -4 -2 8 6
 proximity:     rect -8 -10 16 20

@@ -6,6 +6,12 @@
 - World render target is 480x270, integer-upscaled with point filtering.
 - A tile's visual center sits at `(tile_x * 32, tile_y * 32)`; sprites sort
   by their foot line (`pos.y + pos.x * 0.001`).
+- Standing objects (items, NPCs, trees, gates) are bottom-anchored: art is
+  flush with the canvas bottom (`Img.anchor_bottom()` in the generator) and
+  the manifest origin is `16, H` (bottom-center). A sprite must not extend
+  below its foot line — a raised wall one row south sorts after it and would
+  paint over anything hanging below. Only flat ground decals (grass, dirt,
+  water, mud) are center-anchored (`origin: 16, 16`).
 
 ## Tile strips (tiles.txt)
 

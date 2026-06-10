@@ -33,3 +33,7 @@ third_party/sqlite/.main.mk.checks
 .worktrees
 cscope.out
 __pycache__/
+
+# Autopilot screenshots (raylib TakeScreenshot prepends the cwd, so
+# AMAZEING_AUTOPILOT shots land in <repo>/tmp/)
+tmp/
