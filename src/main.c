@@ -128,7 +128,8 @@ int main(void) {
     /* Dev autopilot (AMAZEING_AUTOPILOT=1): drives menus into the maze,
      * walks a fixed route, saves screenshots to /tmp, and exits. Lets
      * rendering changes be verified without manual play. */
-    bool autopilot = getenv("AMAZEING_AUTOPILOT") != NULL;
+    const char *autopilot_env = getenv("AMAZEING_AUTOPILOT");
+    bool autopilot = autopilot_env != NULL && atoi(autopilot_env) != 0;
     int auto_tick = -1;
     int auto_menu = 0;
     int shot_id = 0;

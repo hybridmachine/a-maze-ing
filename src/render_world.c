@@ -71,15 +71,22 @@ static void draw_tile(Game *g, int x, int y, char c) {
         theme_asset_key(g, sprite, key, sizeof key);
         Texture2D *tex = asset_acquire_texture(key);
         if (tex && tex->id) {
-            int cell = tile_strip_cell(world_tile_visual(&g->world, c), x, y);
-            if (cell >= tex->width / TILE_W) {
-                cell = 0; /* texture is not a strip (or too short): use cell 0 */
+            int max_cells = tex->width / TILE_W;
+            if (max_cells >= 1 && tex->height >= TILE_H) {
+                int cell = tile_strip_cell(world_tile_visual(&g->world, c), x, y);
+                if (cell >= max_cells) {
+                    cell = 0; /* texture is not a strip (or too short): use cell 0 */
+                }
+                Rectangle src = {cell * (float)TILE_W, 0.0f, (float)TILE_W, (float)TILE_H};
+                DrawTextureRec(*tex, src,
+                               (Vector2){(float)(int)(sx - TILE_W * 0.5f),
+                                         (float)(int)(sy - TILE_H * 0.5f)},
+                               WHITE);
+            } else {
+                /* Undersized texture: draw at native size as before. */
+                DrawTexture(*tex, (int)(sx - TILE_W * 0.5f), (int)(sy - TILE_H * 0.5f),
+                            WHITE);
             }
-            Rectangle src = {cell * (float)TILE_W, 0.0f, (float)TILE_W, (float)TILE_H};
-            DrawTextureRec(*tex, src,
-                           (Vector2){(float)(int)(sx - TILE_W * 0.5f),
-                                     (float)(int)(sy - TILE_H * 0.5f)},
-                           WHITE);
             asset_release(key);
             return;
         }
@@ -281,6 +288,12 @@ static void draw_shadow_pass(Game *g, int vx0, int vy0, int vx1, int vy1) {
     for (int i = 0; i < g->world.entity_count; i++) {
         Entity *e = &g->world.entities[i];
         if (!e->alive) {
+            continue;
+        }
+        /* Cull off-screen entities before any sprite/texture work (padded
+         * two tiles: blobs sit near the sprite base, sprites span <=2 tiles). */
+        if (e->pos.x < (float)(vx0 - 2) || e->pos.x > (float)(vx1 + 2) ||
+            e->pos.y < (float)(vy0 - 2) || e->pos.y > (float)(vy1 + 2)) {
             continue;
         }
         const SpriteDef *sd = sprites_at(e->sprite_id);
