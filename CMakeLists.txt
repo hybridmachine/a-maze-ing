@@ -113,13 +113,29 @@ if(APPLE)
         MACOSX_BUNDLE_GUI_IDENTIFIER "com.btabone.amazeing"
         MACOSX_BUNDLE_SHORT_VERSION_STRING "0.1.0"
         MACOSX_BUNDLE_BUNDLE_VERSION "0.1.0")
-    add_custom_command(TARGET amazeing POST_BUILD
+    # Dependency-tracked bundle copy: a POST_BUILD step only runs when the
+    # target relinks, leaving Resources stale after asset-only changes.
+    file(GLOB_RECURSE AMAZEING_BUNDLE_INPUTS CONFIGURE_DEPENDS
+        "${CMAKE_SOURCE_DIR}/assets/*" "${CMAKE_SOURCE_DIR}/data/*")
+    # Manifest of bundled paths, rewritten only when the list changes:
+    # deletions leave no fresh mtime behind, so the copy must key off the
+    # list itself to purge removed files from the bundle.
+    string(JOIN "\n" AMAZEING_BUNDLE_LIST ${AMAZEING_BUNDLE_INPUTS})
+    file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/bundle_content.list"
+        CONTENT "${AMAZEING_BUNDLE_LIST}")
+    add_custom_command(
+        OUTPUT "${CMAKE_BINARY_DIR}/bundle_content.stamp"
         COMMAND ${CMAKE_COMMAND} -E rm -rf "$<TARGET_BUNDLE_CONTENT_DIR:amazeing>/Resources/assets"
         COMMAND ${CMAKE_COMMAND} -E rm -rf "$<TARGET_BUNDLE_CONTENT_DIR:amazeing>/Resources/data"
         COMMAND ${CMAKE_COMMAND} -E make_directory "$<TARGET_BUNDLE_CONTENT_DIR:amazeing>/Resources"
         COMMAND ${CMAKE_COMMAND} -E copy_directory "${CMAKE_SOURCE_DIR}/assets" "$<TARGET_BUNDLE_CONTENT_DIR:amazeing>/Resources/assets"
         COMMAND ${CMAKE_COMMAND} -E copy_directory "${CMAKE_SOURCE_DIR}/data" "$<TARGET_BUNDLE_CONTENT_DIR:amazeing>/Resources/data"
+        COMMAND ${CMAKE_COMMAND} -E touch "${CMAKE_BINARY_DIR}/bundle_content.stamp"
+        DEPENDS ${AMAZEING_BUNDLE_INPUTS} "${CMAKE_BINARY_DIR}/bundle_content.list" amazeing
+        COMMENT "Bundling assets/ and data/ into amazeing.app"
         VERBATIM)
+    add_custom_target(amazeing_bundle_content ALL
+        DEPENDS "${CMAKE_BINARY_DIR}/bundle_content.stamp")
 endif()
 
 enable_testing()
