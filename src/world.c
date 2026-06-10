@@ -1,5 +1,6 @@
 #include "world.h"
 
+#include "autotile.h"
 #include "sprite_manifest.h"
 #include "util_log.h"
 
@@ -33,10 +34,37 @@ static Shape asset_shape_to_world(Shape s) {
     return s;
 }
 
+static void parse_tile_visual_key(World *w, unsigned char tile, const char *key,
+                                  const char *value) {
+    TileVisual *tv = &w->tile_visual[tile];
+    if (strcmp(key, "sprite") == 0) {
+        snprintf(w->tile_sprite[tile], sizeof w->tile_sprite[0], "%s", value);
+    } else if (strcmp(key, "wall") == 0) {
+        tv->is_wall = true;
+        tv->wall_h_px = (float)atof(value);
+    } else if (strcmp(key, "top") == 0) {
+        snprintf(tv->top_sprite, sizeof tv->top_sprite, "%s", value);
+    } else if (strcmp(key, "face") == 0) {
+        snprintf(tv->face_sprite, sizeof tv->face_sprite, "%s", value);
+    } else if (strcmp(key, "variants") == 0) {
+        int n = atoi(value);
+        tv->variants = (uint8_t)(n < 0 ? 0 : n > 255 ? 255 : n);
+    } else if (strcmp(key, "anim") == 0) {
+        int frames = 0;
+        float fps = 0.0f;
+        if (sscanf(value, "%d,%f", &frames, &fps) == 2 && frames > 0 && fps > 0.0f) {
+            tv->anim_frames = (uint8_t)(frames > 255 ? 255 : frames);
+            tv->anim_fps = fps;
+        }
+    }
+    /* Unknown keys are ignored for forward compatibility. */
+}
+
 static void load_tiles(World *w, const char *theme_dir) {
     for (int i = 0; i < 128; i++) {
         w->walkable[i] = true;
         w->tile_sprite[i][0] = '\0';
+        memset(&w->tile_visual[i], 0, sizeof w->tile_visual[i]);
     }
     char path[512];
     snprintf(path, sizeof path, "%s/tiles.txt", theme_dir);
@@ -53,13 +81,24 @@ static void load_tiles(World *w, const char *theme_dir) {
         }
         unsigned char tile = 0;
         int walk = 1;
-        char sprite[96] = {0};
-        if (sscanf(s, "%c %d %95s", (char *)&tile, &walk, sprite) >= 2 && tile < 128) {
-            w->walkable[(int)tile] = walk != 0;
-            char *colon = strchr(sprite, ':');
-            if (colon) {
-                snprintf(w->tile_sprite[(int)tile], sizeof w->tile_sprite[0], "%s", colon + 1);
+        int consumed = 0;
+        if (sscanf(s, "%c %d %n", (char *)&tile, &walk, &consumed) < 2 || tile >= 128) {
+            continue;
+        }
+        w->walkable[(int)tile] = walk != 0;
+        char *save = NULL;
+        for (char *tok = strtok_r(s + consumed, " \t", &save); tok;
+             tok = strtok_r(NULL, " \t", &save)) {
+            char *colon = strchr(tok, ':');
+            if (!colon) {
+                continue;
             }
+            *colon = '\0';
+            parse_tile_visual_key(w, tile, tok, colon + 1);
+        }
+        TileVisual *tv = &w->tile_visual[tile];
+        if (tv->anim_frames > 1 && tv->variants > 1) {
+            LOGW("tile '%c': anim and variants are exclusive; using anim", tile);
         }
     }
     fclose(f);
@@ -206,4 +245,25 @@ bool world_tile_walkable(const World *w, int tx, int ty) {
 const char *world_tile_sprite(const World *w, char tile) {
     unsigned char c = (unsigned char)tile;
     return c < 128 && w->tile_sprite[c][0] ? w->tile_sprite[c] : NULL;
+}
+
+const TileVisual *world_tile_visual(const World *w, char tile) {
+    unsigned char c = (unsigned char)tile;
+    return c < 128 ? &w->tile_visual[c] : NULL;
+}
+
+bool world_tile_is_wall(const World *w, int tx, int ty) {
+    if (!w || !w->maze.tiles) {
+        return false;
+    }
+    if (tx < 0 || ty < 0 || tx >= w->maze.width || ty >= w->maze.height) {
+        return true;
+    }
+    unsigned char c = (unsigned char)w->maze.tiles[ty * w->maze.width + tx];
+    return c < 128 && w->tile_visual[c].is_wall;
+}
+
+unsigned world_wall_mask(const World *w, int tx, int ty) {
+    return autotile_mask(world_tile_is_wall(w, tx, ty - 1), world_tile_is_wall(w, tx + 1, ty),
+                         world_tile_is_wall(w, tx, ty + 1), world_tile_is_wall(w, tx - 1, ty));
 }

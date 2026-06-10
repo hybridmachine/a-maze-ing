@@ -1,5 +1,5 @@
-. 1 sprite:dirt.png
-G 0 sprite:grass.png
+. 1 sprite:dirt.png variants:4
+G 0 sprite:grass.png wall:16 top:hedge_top.png face:hedge_face.png
 T 0 sprite:tree_oak.png
-W 0 sprite:water.png
+W 0 sprite:water.png anim:4,6
 S 1 sprite:sand.png

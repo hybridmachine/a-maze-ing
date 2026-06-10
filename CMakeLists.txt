@@ -70,6 +70,7 @@ set(AMAZEING_CORE_SOURCES
     src/profile.c
     src/input.c
     src/entity.c
+    src/autotile.c
     src/world.c
     src/collision.c
     src/player.c
@@ -132,6 +133,8 @@ add_executable(test_runner
     tests/test_dialogs.c
     tests/test_sprite_manifest.c
     tests/test_maze_data.c
+    tests/test_autotile.c
+    tests/test_tiles_txt.c
     tests/test_save_roundtrip.c
     tests/test_save_migrations.c
     tests/test_save_reset.c
