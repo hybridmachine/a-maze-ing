@@ -13,6 +13,7 @@
 
 #include <raylib.h>
 #include <stdio.h>
+#include <stdlib.h>
 
 #define TICK_HZ 60
 #define TICK_DT (1.0 / TICK_HZ)
@@ -64,6 +65,12 @@ static bool load_slice_into_game(Game *g) {
 
 int main(void) {
     InitWindow(1280, 720, "A Maze Ing");
+    if (!IsWindowReady()) {
+        /* No display (e.g., launched headless): CloseWindow() after a failed
+         * InitWindow() segfaults inside raylib, so exit without it. */
+        fprintf(stderr, "amazeing: no window/display available, exiting\n");
+        return 1;
+    }
     InitAudioDevice();
     SetExitKey(0);
     util_log_init(NULL);
@@ -118,6 +125,19 @@ int main(void) {
     g->active_profile_id = profile_count > 0 ? profiles[0].id : profile_create("Player");
     input_load_bindings(g->active_profile_id);
 
+    /* Dev autopilot (AMAZEING_AUTOPILOT=1): drives menus into the maze,
+     * walks a fixed route, saves screenshots to tmp/ under the working
+     * directory, and exits. Lets rendering changes be verified without
+     * manual play. */
+    const char *autopilot_env = getenv("AMAZEING_AUTOPILOT");
+    bool autopilot = autopilot_env != NULL && atoi(autopilot_env) != 0;
+    if (autopilot && !util_paths_ensure_dir("tmp")) {
+        LOGE("autopilot: could not create tmp/ for screenshots");
+    }
+    int auto_tick = -1;
+    int auto_menu = 0;
+    int shot_id = 0;
+
     double accum = 0.0;
     double last = GetTime();
     while (!WindowShouldClose() && !g->quit_requested) {
@@ -136,11 +156,44 @@ int main(void) {
         while (accum >= TICK_DT) {
             InputFrame in;
             input_consume(&in);
+            if (autopilot) {
+                if (g->state == GS_TITLE || g->state == GS_PROFILE) {
+                    if (++auto_menu % 30 == 0) {
+                        in.edge_count[ACT_CONFIRM] = 1;
+                    }
+                } else if (g->state == GS_MAZE_SELECT) {
+                    if (load_slice_into_game(g)) {
+                        game_set_state(g, GS_IN_MAZE);
+                    }
+                } else if (g->state == GS_IN_MAZE) {
+                    auto_tick++;
+                    if (auto_tick >= 30 && auto_tick < 210) {
+                        in.held[ACT_MOVE_RIGHT] = true;
+                    } else if (auto_tick >= 240 && auto_tick < 450) {
+                        in.held[ACT_MOVE_DOWN] = true;
+                    } else if (auto_tick >= 480 && auto_tick < 540) {
+                        in.held[ACT_MOVE_UP] = true;
+                    }
+                    if (auto_tick > 620) {
+                        g->quit_requested = true;
+                    }
+                }
+            }
             game_tick(g, &in, (float)TICK_DT);
             ui_tick(g, &in);
             accum -= TICK_DT;
         }
         game_render(g, (float)(accum / TICK_DT));
+        if (autopilot && g->state == GS_IN_MAZE) {
+            static const int shot_at[] = {220, 460, 470, 560};
+            if (shot_id < 4 && auto_tick >= shot_at[shot_id]) {
+                /* Relative: raylib's TakeScreenshot prepends the working
+                 * directory, so an absolute path would not resolve. */
+                char shotpath[64];
+                snprintf(shotpath, sizeof shotpath, "tmp/amazeing_shot_%d.png", ++shot_id);
+                TakeScreenshot(shotpath);
+            }
+        }
     }
 
     game_destroy(g);
