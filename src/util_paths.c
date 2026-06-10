@@ -28,6 +28,13 @@ static bool ensure_dir(const char *path) {
 #endif
 }
 
+bool util_paths_ensure_dir(const char *path) {
+    if (!path || !*path) {
+        return false;
+    }
+    return ensure_dir(path);
+}
+
 static bool copy_path(char *out, size_t out_size, const char *value) {
     if (!out || out_size == 0 || !value) {
         return false;

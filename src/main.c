@@ -126,10 +126,14 @@ int main(void) {
     input_load_bindings(g->active_profile_id);
 
     /* Dev autopilot (AMAZEING_AUTOPILOT=1): drives menus into the maze,
-     * walks a fixed route, saves screenshots to /tmp, and exits. Lets
-     * rendering changes be verified without manual play. */
+     * walks a fixed route, saves screenshots to tmp/ under the working
+     * directory, and exits. Lets rendering changes be verified without
+     * manual play. */
     const char *autopilot_env = getenv("AMAZEING_AUTOPILOT");
     bool autopilot = autopilot_env != NULL && atoi(autopilot_env) != 0;
+    if (autopilot && !util_paths_ensure_dir("tmp")) {
+        LOGE("autopilot: could not create tmp/ for screenshots");
+    }
     int auto_tick = -1;
     int auto_menu = 0;
     int shot_id = 0;
@@ -183,8 +187,10 @@ int main(void) {
         if (autopilot && g->state == GS_IN_MAZE) {
             static const int shot_at[] = {220, 460, 470, 560};
             if (shot_id < 4 && auto_tick >= shot_at[shot_id]) {
+                /* Relative: raylib's TakeScreenshot prepends the working
+                 * directory, so an absolute path would not resolve. */
                 char shotpath[64];
-                snprintf(shotpath, sizeof shotpath, "/tmp/amazeing_shot_%d.png", ++shot_id);
+                snprintf(shotpath, sizeof shotpath, "tmp/amazeing_shot_%d.png", ++shot_id);
                 TakeScreenshot(shotpath);
             }
         }
