@@ -64,10 +64,12 @@ SQLite-based, per-profile. Checkpoints write position, inventory deltas, entity 
 ### Data files
 
 - **`.maze`** (text): `name:`, `theme:`, `size:`, `start:`, `time_start:`, `ambient:`, `tiles:` (character grid), `entities:` (behavior#stable_id x y args), `audio_zones:`
+- **`tiles.txt`** (per theme): `{char} {walkable} key:value ...` with optional `sprite:`, `variants:N` (random strip cell per position), `anim:N,FPS` (animated strip), and `wall:H top:SHEET face:SHEET` for raised 2.5D walls (see `assets/RENDER_CONVENTIONS.md`). Wall flag is explicit — never inferred from walkability.
 - **`items.txt`**: Item definitions with scope (`maze`/`profile`), kind (`outfit`/`tool`/`consumable`/`access`), icon, and `use_tag` for interaction matching
 - **`dialogs/*.txt`**: Dialog tree definitions
 - **`strings/*.lang`**: Key-value localization files (`t("key")` for lookup)
 - **Theme manifests** (`assets/themes/*/manifest.txt`): Sprite metadata with collision/proximity shapes
+- **Sprites**: generated deterministically by `python3 tools/assetgen/generate.py` (stdlib only); edit the generator and re-run rather than editing PNGs
 
 ### Input (`src/input.c`)
 
